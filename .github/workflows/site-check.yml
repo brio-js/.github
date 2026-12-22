@@ -1,0 +1,18 @@
+name: Site check
+
+# Reusable: the type check and the production build of a website, as Vercel runs them. The caller provides "build".
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Type check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: brio-js/.github/actions/setup@main
+      - run: bun run build

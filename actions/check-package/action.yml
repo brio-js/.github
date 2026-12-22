@@ -1,0 +1,16 @@
+name: Check the npm package contents
+description: Fails when the package would ship stray files, miss its entry points or import something it does not declare.
+inputs:
+  files:
+    description: Files allowed (and required) in the package besides dist/ and package.json, separated by spaces
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CHECKER: ${{ github.action_path }}/check-package.mjs
+        FILES: ${{ inputs.files }}
+      run: |
+        npm pack --dry-run --json --ignore-scripts > "$RUNNER_TEMP/pack.json"
+        node "$CHECKER" "$RUNNER_TEMP/pack.json" $FILES
