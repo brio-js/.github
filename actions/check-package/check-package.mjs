@@ -44,7 +44,7 @@ const declared = new Set([
 for (const file of files.filter((path) => /\.m?js$/.test(path))) {
     const text = readFileSync(file, "utf8");
     for (const [, specifier] of text.matchAll(
-        /^(?:import|export)\b[^;"']*?(?:from\s*)?["']([^"']+)["']/gm,
+        /^(?:import|export)\s*(?:[\w$\s{},*]+?\bfrom\s*)?["']([^"']+)["']/gm,
     )) {
         if (specifier.startsWith(".") || isBuiltin(specifier)) continue;
         const parts = specifier.split("/");
