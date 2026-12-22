@@ -1,0 +1,63 @@
+name: Package release
+
+# Reusable: publishes the package at the root of the calling repository.
+#   push to main     the version in package.json, once, with its tag and GitHub release (notes from CHANGELOG.md)
+#   push to develop  a prerelease x.y.z-next.<run> on the "next" dist-tag
+# Publishing uses npm trusted publishing (https://docs.npmjs.com/trusted-publishers): npm checks the name of the
+# CALLING workflow, so each package registers its own release.yml, and both the caller and this file need
+# "id-token: write". While a package has no trusted publisher, npm falls back to the NPM_TOKEN secret, if one is given.
+on:
+  workflow_call:
+    secrets:
+      NPM_TOKEN:
+        description: Fallback npm token, only until the package has a trusted publisher
+        required: false
+
+permissions:
+  contents: write # the tag and the GitHub release
+  id-token: write # npm trusted publishing and provenance
+
+jobs:
+  release:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm with trusted publishing (11.5.1 or later)
+        run: npm install --global npm@11
+      - id: plan
+        uses: brio-js/.github/actions/release-plan@main
+
+      - name: Install and check
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          npm ci
+          npm run check
+      - name: Publish
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          DIST_TAG: ${{ steps.plan.outputs.dist-tag }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version --ignore-scripts
+          # "npm run check" has just built and tested this checkout
+          npm publish --ignore-scripts --provenance --access public --tag "$DIST_TAG"
+
+      # Creates the tag on this commit together with the release
+      - name: Create the tag and the GitHub release
+        if: steps.plan.outputs.github-release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          NOTES: ${{ steps.plan.outputs.notes }}
+          DIST_TAG: ${{ steps.plan.outputs.dist-tag }}
+        run: |
+          flags=()
+          if [ "$DIST_TAG" = "next" ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$NOTES" "${flags[@]}"

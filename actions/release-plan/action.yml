@@ -1,0 +1,30 @@
+name: Plan the release
+description: Decides what a push publishes (a stable version from main, a next prerelease from develop) and writes the release notes.
+outputs:
+  publish:
+    description: Whether a version must be published to npm
+    value: ${{ steps.plan.outputs.publish }}
+  github-release:
+    description: Whether the tag and the GitHub release must be created
+    value: ${{ steps.plan.outputs.github_release }}
+  version:
+    description: The version to publish
+    value: ${{ steps.plan.outputs.version }}
+  tag:
+    description: The git tag of the version
+    value: ${{ steps.plan.outputs.tag }}
+  dist-tag:
+    description: The npm dist-tag
+    value: ${{ steps.plan.outputs.dist_tag }}
+  notes:
+    description: Path of the release notes, when a GitHub release is due
+    value: ${{ steps.plan.outputs.notes }}
+runs:
+  using: composite
+  steps:
+    - id: plan
+      shell: bash
+      env:
+        PLANNER: ${{ github.action_path }}/release-plan.mjs
+        GH_TOKEN: ${{ github.token }}
+      run: node "$PLANNER"

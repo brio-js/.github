@@ -1,0 +1,43 @@
+name: Package check
+
+# Reusable: the checks of an npm package. Type check, tests, build and package contents on Node 22, tests on Node 24.
+# The caller provides the scripts "typecheck", "test" and "build".
+on:
+  workflow_call:
+    inputs:
+      package-files:
+        description: Files the package ships besides dist/ and package.json, separated by spaces
+        type: string
+        default: README.md LICENSE.txt CHANGELOG.md
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.full && 'Type check, tests, build' || 'Tests' }} (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The type check, the build and the package contents do not depend on the Node version
+        include:
+          - node: 22
+            full: true
+          - node: 24
+            full: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: brio-js/.github/actions/setup@main
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm run typecheck
+        if: matrix.full
+      - run: npm test
+      - run: npm run build
+        if: matrix.full
+      - uses: brio-js/.github/actions/check-package@main
+        if: matrix.full
+        with:
+          files: ${{ inputs.package-files }}

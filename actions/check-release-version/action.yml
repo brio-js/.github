@@ -1,0 +1,14 @@
+name: Check the release version
+description: Fails when a pull request into main would not release a new version of the package at the repository root.
+inputs:
+  base:
+    description: Git ref to compare with
+    default: origin/main
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CHECKER: ${{ github.action_path }}/check-release-version.mjs
+        BASE: ${{ inputs.base }}
+      run: node "$CHECKER" "$BASE"
