@@ -121,7 +121,8 @@ test("private packages, unpublished packages and other branches publish nothing"
 test("the package check reports stray files, missing entry points and undeclared imports", () => {
     const dir = temp();
     mkdirSync(join(dir, "dist"));
-    writeFileSync(join(dir, "dist/index.js"), 'import { a } from "@scope/peer/sub";\nimport "node:fs";\nexport * from "./b.js";\n');
+    writeFileSync(join(dir, "dist/index.js"), 'import { a } from "@scope/peer/sub";\nimport "node:fs";\nexport * from "./b.js";\n' +
+        '/** Reads it from `x`. */\nexport const RANGE = ">=1.0.0";\nexport function f() {\n  // from "a comment"\n}\n');
     const manifest = { name: "p", files: ["dist"], exports: { ".": "./dist/index.js" }, peerDependencies: { "@scope/peer": "1" } };
     const check = (value, files) => {
         writeFileSync(join(dir, "package.json"), JSON.stringify(value));
