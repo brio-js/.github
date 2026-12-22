@@ -1,0 +1,22 @@
+name: Release version
+
+# Reusable: a pull request into main of a package must bring a new version, because merging it releases that version.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  release-version:
+    name: Release version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # main and the tags
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: brio-js/.github/actions/check-release-version@main
