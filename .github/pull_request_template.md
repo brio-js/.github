@@ -8,7 +8,7 @@
 - Affected stones (`node .keystone/bin/keystone.js stone show <id>` lists the impact set).
 - Public API changes, and whether any change is breaking.
 - Other brio-js repositories that need a matching change. Use the same branch name there: the downstream check of
-  brio-js/brio-js tests both sides together.
+  brio-js/core tests both sides together.
 -->
 
 ## Test evidence
