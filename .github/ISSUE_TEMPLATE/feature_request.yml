@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [`docs/ROADMAP.md`](https://github.com/brio-js/brio-js/blob/main/docs/ROADMAP.md) and the existing
+        Check [`docs/ROADMAP.md`](https://github.com/brio-js/core/blob/main/docs/ROADMAP.md) and the existing
         issues first: the feature may already be planned. Use the terms from
-        [`GLOSSARY.md`](https://github.com/brio-js/brio-js/blob/main/GLOSSARY.md) where you can.
+        [`GLOSSARY.md`](https://github.com/brio-js/core/blob/main/GLOSSARY.md) where you can.
   - type: textarea
     id: problem
     attributes:

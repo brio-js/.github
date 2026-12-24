@@ -14,4 +14,4 @@
 - Every repository of the organization uses these workflows and actions from `main`. A breaking change of an input, a
   job name or an output needs a matching change in the callers; job names are also required status checks.
 - Before pushing: `node --test tests/*.test.mjs` and `actionlint`.
-- The organization decisions and the plan of the split live in `brio-js/brio-js` (`docs/adr/`, `docs/plans/`).
+- The organization decisions and the plan of the split live in `brio-js/core` (`docs/adr/`, `docs/plans/`).
